@@ -3,7 +3,7 @@ name: Skland Sign In
 on:
   workflow_dispatch:
   schedule:
-    # GitHub Actions cron uses UTC. This is 01:00 in Asia/Shanghai.
+    # GitHub Actions cron 使用 UTC。0 21 = UTC 21:00 = 次日北京时间 05:00
     - cron: "0 21 * * *"
 
 permissions:
@@ -18,12 +18,9 @@ jobs:
     name: Run sign-in
     runs-on: ubuntu-latest
     timeout-minutes: 15
-
     env:
       TZ: Asia/Shanghai
-      # 强制使用 Node.js 24 运行官方 Actions 插件，以消除 Node.js 20 弃用警告
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -44,19 +41,15 @@ jobs:
           python - <<'PY'
           import os
           import sys
-
           import yaml
-
           config = os.environ.get("SKLAND_CONFIG_YAML", "")
           if not config.strip():
               sys.exit("GitHub Secret CONFIG_YAML is empty. Add your config.yaml content as a repository secret.")
-
           parsed = yaml.safe_load(config)
           if not isinstance(parsed, dict):
               sys.exit("CONFIG_YAML must be a YAML mapping.")
           if not parsed.get("users"):
               sys.exit("CONFIG_YAML must contain at least one user under users.")
-
           with open("config.yaml", "w", encoding="utf-8") as f:
               f.write(config)
               if not config.endswith("\n"):
@@ -65,3 +58,11 @@ jobs:
 
       - name: Run sign-in
         run: python main.py
+
+  workflow-keepalive:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - uses: liskin/gh-workflow-keepalive@v1
