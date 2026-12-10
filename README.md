@@ -111,9 +111,11 @@ python3 main.py
 如果你希望使用国内节点自动定时运行并直接通过网页管理配置，可以使用本仓库专门适配的 [`edgeone` 分支](https://github.com/kafuneri/Skland-Sign-In/tree/edgeone)（Node.js 云函数 + 加密 Blob 存储 + WebUI）。
 
 1. Fork 本仓库（保留 `edgeone` 分支）。
-2. 登录腾讯云 EdgeOne 控制台，进入 `Makers` -> `创建项目` -> `导入 Git 仓库`，部署分支选择 `edgeone`，加速区域选择「中国大陆可用区」（免费版默认广州节点，避免海外 IP 风控）。
+2. 登录腾讯云 EdgeOne 控制台，进入 `Makers` -> `创建项目` -> `导入 Git 仓库`，部署分支选择 `edgeone`，加速区域选择「中国大陆可用区」（或全球可用区但关闭中国大陆以外云函数，确保固定广州节点执行以规避海外 IP 风控）。
 3. 进入项目 `设置` -> `环境管理`，添加必填环境变量 `ADMIN_PASSWORD`（WebUI 登录与配置加密密码），按需可选添加 `CRON_SECRET`、`CRON_PRIMARY`、`CRON_RETRY`、`CONFIG_ENCRYPT_KEY`，保存后触发一次重新部署。
-4. 部署完成后点击控制台的「预览」打开 WebUI，登录后即可通过可视化表单或直接导入原版 `config.yaml` 完成账号与推送渠道配置（完整说明与本地调试命令见 [edgeone 分支文档](https://github.com/kafuneri/Skland-Sign-In/tree/edgeone)）。
+4. 部署完成后点击控制台的「预览」打开 WebUI（或绑定自有域名），登录后即可通过可视化表单或直接导入原版 `config.yaml` 完成账号与推送渠道配置（完整说明与本地调试命令见 [edgeone 分支文档](https://github.com/kafuneri/Skland-Sign-In/tree/edgeone)）。
+
+> 注：实测 EdgeOne Makers 免费版内置 `schedules` 定时任务当前存在边缘层 `3XX/4XX` 拦截与漏发问题，追求每日稳定无人值守触发建议配合外部定时请求（如 GitHub Actions 或自有设备定时调用 `/api/cron/sign-in`，具体写法见 `edgeone` 分支 README）。
 
 ---
 
