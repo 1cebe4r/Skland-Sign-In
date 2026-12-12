@@ -3,10 +3,14 @@ name: Skland Sign In
 on:
   workflow_dispatch:
   schedule:
-    # 触发测试：UTC 01:15 = 北京时间 09:15
-    # 为便于判断是否按点触发，测试期间只保留单一时间点
-    # 原凌晨 5 点 5 个备份时间点已备份至 sign-in.yml.bak，测试后可恢复
-    - cron: "15 1 * * *"    # UTC 01:15 = 北京 09:15
+    # GitHub Actions cron 使用 UTC。北京时间 = UTC + 8
+    # GitHub 高峰期会延迟甚至跳过定时任务，故设置多个备份时间点：
+    # 脚本会识别"已签"，重复触发不会重复领奖，只会显示"已签"
+    - cron: "0 21 * * *"    # UTC 21:00 = 北京 05:00（主时间）
+    - cron: "20 21 * * *"   # UTC 21:20 = 北京 05:20（备份1）
+    - cron: "40 21 * * *"   # UTC 21:40 = 北京 05:40（备份2）
+    - cron: "0 22 * * *"    # UTC 22:00 = 北京 06:00（备份3）
+    - cron: "30 22 * * *"   # UTC 22:30 = 北京 06:30（备份4）
 
 permissions:
   contents: read
